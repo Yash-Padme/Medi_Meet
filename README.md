@@ -18,16 +18,32 @@ A modern, production-ready telemedicine platform built with the latest web techn
 
 ## 📋 Table of Contents
 
-- [Features](#-features)
-- [Tech Stack](#-tech-stack)
-- [Project Structure](#-project-structure)
-- [Database Schema](#-database-schema)
-- [Getting Started](#-getting-started)
-- [Environment Variables](#-environment-variables)
-- [Key Workflows](#-key-workflows)
-- [Subscription & Credits](#-subscription--credits)
-- [Video Consultation](#-video-consultation)
-- [Deployment](#-deployment)
+- [🏥 MediMeet](#-medimeet)
+    - [Full Stack Doctors Appointment App with Video Call](#full-stack-doctors-appointment-app-with-video-call)
+  - [📋 Table of Contents](#-table-of-contents)
+  - [✨ Features](#-features)
+    - [For Patients](#for-patients)
+    - [For Doctors](#for-doctors)
+    - [For Admins](#for-admins)
+  - [🛠 Tech Stack](#-tech-stack)
+  - [📁 Project Structure](#-project-structure)
+  - [🗄 Database Schema](#-database-schema)
+    - [Roles \& Statuses](#roles--statuses)
+  - [🚀 Getting Started](#-getting-started)
+    - [Prerequisites](#prerequisites)
+    - [Installation](#installation)
+  - [🔐 Environment Variables](#-environment-variables)
+  - [🔄 Key Workflows](#-key-workflows)
+    - [New User Onboarding](#new-user-onboarding)
+    - [Booking an Appointment](#booking-an-appointment)
+    - [Video Consultation](#video-consultation)
+    - [Doctor Payout](#doctor-payout)
+  - [💳 Subscription \& Credits](#-subscription--credits)
+  - [🎥 Video Consultation](#-video-consultation)
+  - [🌐 Deployment](#-deployment)
+  - [📜 Scripts](#-scripts)
+  - [🤝 Contributing](#-contributing)
+  - [📄 License](#-license)
 
 ---
 
@@ -202,7 +218,7 @@ User ──────────────── Appointment ────�
 
 Create a `.env` file in the root of the project and add the following variables:
 
-```env
+<!-- ```env
 # Database (NeonDB PostgreSQL)
 DATABASE_URL="postgresql://user:password@host/dbname?sslmode=require"
 
@@ -215,9 +231,7 @@ NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
 # Vonage Video API
 VONAGE_APPLICATION_ID=your-vonage-app-id
 VONAGE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
-```
-
-> **Note:** Never commit your `.env` file. It is already listed in `.gitignore`.
+``` -->
 
 ---
 
