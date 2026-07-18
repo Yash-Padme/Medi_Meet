@@ -76,7 +76,7 @@ export default function VideoCall({ sessionId, token }) {
       });
 
       // Handle session events
-      sessionRef.current.on("sessionConnected", () => {
+      sessionRef.current.connect("sessionConnected", () => {
         setIsConnected(true);
         setIsLoading(false);
 

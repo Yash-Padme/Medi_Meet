@@ -13,6 +13,7 @@ import { checkUser } from "@/lib/checkUser"; //to check if user exists in db or 
 import { Badge } from "./ui/badge";
 import { checkAndAllocateCredits } from "@/actions/credits";
 import Image from "next/image";
+import {ModeToggle} from "./ui/mode-toggle"
 
 export default async function Header() {
   const user = await checkUser();
@@ -101,6 +102,9 @@ export default async function Header() {
             )}
           </SignedIn>
 
+          <ModeToggle />
+
+
           {(!user || user?.role !== "ADMIN") && (
             <Link href={user?.role === "PATIENT" ? "/pricing" : "/doctor"}>
               <Badge
@@ -125,6 +129,7 @@ export default async function Header() {
               </Badge>
             </Link>
           )}
+
 
           <SignedOut>
             <SignInButton>
