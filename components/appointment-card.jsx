@@ -124,7 +124,7 @@ export function AppointmentCard({
       );
       return;
     }
-
+  // deployement
     if (
       window.confirm(
         "Are you sure you want to mark this appointment as completed? This action cannot be undone."
