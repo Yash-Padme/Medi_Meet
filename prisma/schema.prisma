@@ -89,6 +89,9 @@ model Appointment {
   // Video session fields
   videoSessionId    String?  // Vonage Video API Session ID
   videoSessionToken String?  // Optional: Can store tokens if needed
+
+  // Prescription relation
+  prescription      Prescription?
   
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
@@ -142,4 +145,41 @@ model Payout {
 enum PayoutStatus {
   PROCESSING
   PROCESSED
+}
+
+model Prescription {
+  id                 String      @id @default(uuid())
+  prescriptionNo     String      @unique
+  appointmentId      String      @unique
+  appointment        Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  // Patient snapshot details
+  patientName        String
+  patientEmail       String
+  patientAge         Int?
+  patientDob         String?
+  patientGender      String?
+  patientPhone       String?
+  patientAddress     String?
+  allergies          String?
+  healthCondition    String?
+
+  // Medications (array of { name, purpose, dosage, route, frequency })
+  medications        Json        @default("[]")
+  notes              String?     @db.Text
+
+  // Physician snapshot details
+  physicianName      String
+  physicianEmail     String
+  physicianPhone     String?
+  physicianSpecialty String?
+
+  // Delivery tracking
+  sentAt             DateTime?
+  sentToEmail        String?
+
+  issuedAt           DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  @@index([appointmentId])
 }

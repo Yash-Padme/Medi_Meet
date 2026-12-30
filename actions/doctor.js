@@ -152,6 +152,15 @@ export async function getDoctorAppointments() {
       },
       include: {
         patient: true,
+        prescription: {
+          select: {
+            id: true,
+            prescriptionNo: true,
+            issuedAt: true,
+            sentAt: true,
+            sentToEmail: true,
+          },
+        },
       },
       orderBy: {
         startTime: "asc",
@@ -376,6 +385,15 @@ export async function markAppointmentCompleted(formData) {
       },
       include: {
         patient: true,
+        prescription: {
+          select: {
+            id: true,
+            prescriptionNo: true,
+            issuedAt: true,
+            sentAt: true,
+            sentToEmail: true,
+          },
+        },
       },
     });
 

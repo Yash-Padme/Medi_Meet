@@ -15,7 +15,10 @@ import {
   Edit,
   Loader2,
   CheckCircle,
+  FileText,
+  Download,
 } from "lucide-react";
+import { PrescriptionForm } from "@/components/prescription-form";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -41,8 +44,12 @@ export function AppointmentCard({
   refetchAppointments,
 }) {
   const [open, setOpen] = useState(false);
+  const [prescriptionOpen, setPrescriptionOpen] = useState(false);
   const [action, setAction] = useState(null); // 'cancel', 'notes', 'video', or 'complete'
   const [notes, setNotes] = useState(appointment.notes || "");
+  const [prescriptionMeta, setPrescriptionMeta] = useState(
+    appointment.prescription || null
+  );
   const router = useRouter();
 
   // UseFetch hooks for server actions
@@ -277,6 +284,15 @@ export function AppointmentCard({
               >
                 {appointment.status}
               </Badge>
+              {prescriptionMeta && (
+                <Badge
+                  variant="outline"
+                  className="bg-emerald-900/20 border-emerald-900/30 text-emerald-400 text-xs"
+                >
+                  <FileText className="h-3 w-3 mr-1" />
+                  Rx {prescriptionMeta.sentAt ? "Sent" : "Ready"}
+                </Badge>
+              )}
               <div className="flex gap-2 mt-2 flex-wrap">
                 {canMarkCompleted() && (
                   <Button
@@ -311,7 +327,7 @@ export function AppointmentCard({
 
       {/* Appointment Details Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-xl font-bold text-white">
               Appointment Details
@@ -380,18 +396,29 @@ export function AppointmentCard({
               <h4 className="text-sm font-medium text-muted-foreground">
                 Status
               </h4>
-              <Badge
-                variant="outline"
-                className={
-                  appointment.status === "COMPLETED"
-                    ? "bg-emerald-900/20 border-emerald-900/30 text-emerald-400"
-                    : appointment.status === "CANCELLED"
-                    ? "bg-red-900/20 border-red-900/30 text-red-400"
-                    : "bg-amber-900/20 border-amber-900/30 text-amber-400"
-                }
-              >
-                {appointment.status}
-              </Badge>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Badge
+                  variant="outline"
+                  className={
+                    appointment.status === "COMPLETED"
+                      ? "bg-emerald-900/20 border-emerald-900/30 text-emerald-400"
+                      : appointment.status === "CANCELLED"
+                      ? "bg-red-900/20 border-red-900/30 text-red-400"
+                      : "bg-amber-900/20 border-amber-900/30 text-amber-400"
+                  }
+                >
+                  {appointment.status}
+                </Badge>
+                {prescriptionMeta && (
+                  <Badge
+                    variant="outline"
+                    className="bg-emerald-900/20 border-emerald-900/30 text-emerald-400 text-xs"
+                  >
+                    <FileText className="h-3 w-3 mr-1" />
+                    Rx {prescriptionMeta.sentAt ? "Sent" : "Ready"}
+                  </Badge>
+                )}
+              </div>
             </div>
 
             {/* Patient Description */}
@@ -439,6 +466,65 @@ export function AppointmentCard({
                 </Button>
               </div>
             )}
+
+            {/* Prescription Section */}
+            {(userRole === "DOCTOR" && appointment.status !== "CANCELLED") ||
+            prescriptionMeta ? (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-sm font-medium text-muted-foreground">
+                    Prescription
+                  </h4>
+                  {prescriptionMeta?.sentAt && (
+                    <span className="text-xs text-emerald-400">
+                      Emailed to {prescriptionMeta.sentToEmail}
+                    </span>
+                  )}
+                </div>
+                <div className="p-3 rounded-md bg-muted/20 border border-emerald-900/20 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-sm">
+                    <FileText className="h-4 w-4 text-emerald-400" />
+                    <span className="text-white">
+                      {prescriptionMeta
+                        ? `Rx #${prescriptionMeta.prescriptionNo}`
+                        : "No prescription issued yet"}
+                    </span>
+                  </div>
+                  <div className="flex gap-2 flex-wrap">
+                    {prescriptionMeta && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        asChild
+                        className="border-emerald-900/30"
+                      >
+                        <a
+                          href={`/api/prescriptions/${appointment.id}/pdf`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Download className="h-3.5 w-3.5 mr-1.5" />
+                          Download PDF
+                        </a>
+                      </Button>
+                    )}
+                    {userRole === "DOCTOR" &&
+                      appointment.status !== "CANCELLED" && (
+                        <Button
+                          size="sm"
+                          className="bg-emerald-600 hover:bg-emerald-700"
+                          onClick={() => setPrescriptionOpen(true)}
+                        >
+                          <FileText className="h-3.5 w-3.5 mr-1.5" />
+                          {prescriptionMeta
+                            ? "Edit / Send Prescription"
+                            : "Write Prescription"}
+                        </Button>
+                      )}
+                  </div>
+                </div>
+              </div>
+            ) : null}
 
             {/* Doctor Notes (Doctor can view/edit, Patient can only view) */}
             <div className="space-y-2">
@@ -571,6 +657,40 @@ export function AppointmentCard({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {/* Prescription Modal (Doctor only) */}
+      {userRole === "DOCTOR" && (
+        <Dialog open={prescriptionOpen} onOpenChange={setPrescriptionOpen}>
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="text-xl font-bold text-foreground flex items-center gap-2">
+                <FileText className="h-5 w-5 text-emerald-400" />
+                Doctor Prescription
+              </DialogTitle>
+              <DialogDescription>
+                Fill in medications and notes. A formatted PDF receipt will be
+                emailed to the patient&apos;s registered email address.
+              </DialogDescription>
+            </DialogHeader>
+            <PrescriptionForm
+              appointmentId={appointment.id}
+              onSaved={(rx) => {
+                setPrescriptionMeta({
+                  id: rx.id,
+                  prescriptionNo: rx.prescriptionNo,
+                  issuedAt: rx.issuedAt,
+                  sentAt: rx.sentAt,
+                  sentToEmail: rx.sentToEmail,
+                });
+                if (refetchAppointments) {
+                  refetchAppointments();
+                } else {
+                  router.refresh();
+                }
+              }}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
     </>
   );
 }
